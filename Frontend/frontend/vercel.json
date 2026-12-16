@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://unblur-62qb.onrender.com/api/$1"
+      "destination": "https://unblur-ai.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
