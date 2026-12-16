@@ -397,9 +397,16 @@ useEffect(() => {
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editData, setEditData] = useState(null);
-  const [completedDeliverables, setCompletedDeliverables] = useState(
-    () => new Set(),
-  );
+const [completedDeliverables, setCompletedDeliverables] = useState(
+  () =>
+    new Set(
+      (getAnalysis()?.deliverables || [])
+        .filter((item) => item.completed)
+        .map((item) => item.task)
+    )
+);
+
+const [updatingTaskIndex, setUpdatingTaskIndex] = useState(null);
   const startEditing = () => {
     setEditData(JSON.parse(JSON.stringify(analysis)));
     setIsEditing(true);
@@ -432,6 +439,85 @@ useEffect(() => {
       [field]: prev[field].filter((_, i) => i !== index),
     }));
   };
+
+  const toggleDeliverable = async (index) => {
+  if (!analysis?._id || updatingTaskIndex !== null) return;
+
+  const previousAnalysis = analysis;
+
+  const updatedDeliverables = analysis.deliverables.map((item, i) =>
+    i === index
+      ? { ...item, completed: !item.completed }
+      : item
+  );
+
+  const updatedAnalysis = {
+    ...analysis,
+    deliverables: updatedDeliverables,
+  };
+
+  setUpdatingTaskIndex(index);
+  setAnalysis(updatedAnalysis);
+
+  setCompletedDeliverables(
+    new Set(
+      updatedDeliverables
+        .filter((item) => item.completed)
+        .map((item) => item.task)
+    )
+  );
+
+  sessionStorage.setItem(
+    "unblur-analysis",
+    JSON.stringify(updatedAnalysis)
+  );
+
+  try {
+    const response = await apiRequest(`/api/brief/${analysis._id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        deliverables: updatedDeliverables,
+      }),
+    });
+
+    const savedAnalysis = response.data;
+
+    setAnalysis(savedAnalysis);
+
+    setCompletedDeliverables(
+      new Set(
+        (savedAnalysis.deliverables || [])
+          .filter((item) => item.completed)
+          .map((item) => item.task)
+      )
+    );
+
+    sessionStorage.setItem(
+      "unblur-analysis",
+      JSON.stringify(savedAnalysis)
+    );
+
+  } catch (error) {
+    setAnalysis(previousAnalysis);
+
+    setCompletedDeliverables(
+      new Set(
+        previousAnalysis.deliverables
+          .filter((item) => item.completed)
+          .map((item) => item.task)
+      )
+    );
+
+    sessionStorage.setItem(
+      "unblur-analysis",
+      JSON.stringify(previousAnalysis)
+    );
+
+    alert("Unable to update task. Please try again.");
+  } finally {
+    setUpdatingTaskIndex(null);
+  }
+};
 
   const saveChanges = async () => {
     try {
@@ -1006,6 +1092,91 @@ const reanalyzeWithAI = async () => {
         </article>
       ))}
     </div>
+  </section>
+)}
+
+{analysis?.deliverables?.length > 0 && (
+  <section className="execution-roadmap-section" id="execution-roadmap">
+
+    <div className="section-heading">
+      <h2>Project Execution Roadmap</h2>
+      <p>
+        Turn your project requirements into actionable tasks.
+        Track your progress as you build.
+      </p>
+    </div>
+
+    {(() => {
+      const tasks = analysis.deliverables;
+      const completed = tasks.filter(task => task.completed).length;
+      const progress = Math.round((completed / tasks.length) * 100);
+
+      return (
+        <div className="roadmap-card">
+
+          <div className="roadmap-header">
+            <div>
+              <span className="section-eyebrow">YOUR PROJECT JOURNEY</span>
+              <h3>Tasks to be completed</h3>
+            </div>
+
+            <strong>{progress}%</strong>
+          </div>
+
+          <div className="roadmap-progress-track">
+            <div
+              className="roadmap-progress-fill"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <div className="roadmap-stats">
+            <span>✓ {completed} Completed</span>
+            <span>{tasks.length - completed} Remaining</span>
+          </div>
+
+          <div className="roadmap-list">
+
+            {tasks.map((item, index) => (
+              <label
+                key={item._id || index}
+                className={`roadmap-task ${
+                  item.completed ? "is-complete" : ""
+                }`}
+              >
+
+                <input
+                  type="checkbox"
+                  checked={Boolean(item.completed)}
+                  disabled={updatingTaskIndex !== null}
+                  onChange={() => toggleDeliverable(index)}
+                />
+
+                <span className="roadmap-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <span className="roadmap-task-content">
+                  <strong>{item.task}</strong>
+
+                  {item.basedOn && (
+                    <small>{item.basedOn}</small>
+                  )}
+                </span>
+
+                <span className="roadmap-task-status">
+                  {item.completed ? "Completed" : "Pending"}
+                </span>
+
+              </label>
+            ))}
+
+          </div>
+
+        </div>
+      );
+    })()}
+
   </section>
 )}
 

@@ -3516,3 +3516,142 @@ MIT License, Copyright (c) kamehame-ha (kameHame HA) */
   color: #c4b5fd;
   text-decoration: underline;
 }
+
+/* PROJECT EXECUTION ROADMAP */
+
+.execution-roadmap-section {
+  margin-top: 55px;
+}
+
+.roadmap-card {
+  padding: 30px;
+  border: 1px solid #eee8df;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 25px rgba(40, 30, 20, 0.04);
+}
+
+.roadmap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.roadmap-header h3 {
+  margin: 8px 0 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+}
+
+.roadmap-header > strong {
+  font-size: 28px;
+}
+
+.roadmap-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eeeae5;
+}
+
+.roadmap-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #8b9b80;
+  transition: width 0.4s ease;
+}
+
+.roadmap-stats {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 24px;
+  color: #777;
+  font-size: 13px;
+}
+
+.roadmap-list {
+  display: grid;
+  gap: 12px;
+}
+
+.roadmap-task {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #eee8df;
+  border-radius: 13px;
+  background: #fff;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.roadmap-task:hover {
+  border-color: #c7b9a7;
+  transform: translateY(-2px);
+}
+
+.roadmap-task input {
+  width: 18px;
+  height: 18px;
+  accent-color: #829477;
+  cursor: pointer;
+}
+
+.roadmap-number {
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.roadmap-task-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.roadmap-task-content strong {
+  color: #29231e;
+  font-size: 14px;
+}
+
+.roadmap-task-content small {
+  color: #999;
+  font-size: 12px;
+}
+
+.roadmap-task-status {
+  color: #999;
+  font-size: 12px;
+}
+
+.roadmap-task.is-complete {
+  background: #f7faf5;
+  border-color: #dce6d7;
+}
+
+.roadmap-task.is-complete .roadmap-task-content strong {
+  color: #84947b;
+  text-decoration: line-through;
+}
+
+.roadmap-task.is-complete .roadmap-task-status {
+  color: #718768;
+}
+
+@media (max-width: 600px) {
+  .roadmap-card {
+    padding: 18px;
+  }
+
+  .roadmap-task {
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .roadmap-task-status {
+    font-size: 10px;
+  }
+}
